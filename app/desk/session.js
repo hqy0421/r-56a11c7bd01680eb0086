@@ -5,9 +5,11 @@ import { editArticle, upsertCitation, removeCitation, shiftCitation } from "../h
 import { issueArticle, issueDescription } from "../help/publication.js";
 import { changePlan, positionArticle } from "../packet/plan.js";
 import { sealPacket } from "../packet/delivery.js";
+import { replacementSummary } from "../packet/replacement.js";
 import { readCurrentDelivery } from "../packet/revalidation.js";
 import { admitBookmark, openReceipt } from "../history/shelf.js";
 import { decisionText } from "../policy/decision.js";
+import { scopeLabel } from "../policy/scope.js";
 
 export const STORAGE_KEY = "redirect-budget.desk.v1";
 
@@ -125,8 +127,29 @@ export class DeskSession {
       const result = sealPacket(this.catalog, plan, state.editions, state.shipments);
       if (!result.ok) return { ...result, detail: blockedText(result.review) };
       state.shipments.push(result.shipment);
-      return { ...result, detail: plan.title + " · 交付号 " + result.shipment.serial };
+      const basisNote = replacementSummary(result.shipment.replacement, scopeLabel);
+      const detail = plan.title + " · 交付号 " + result.shipment.serial +
+        (basisNote ? " · 换版核算：" + basisNote : " · 占用 " + result.shipment.used);
+      return { ...result, detail };
     });
+  }
+
+  // 换版封包的显式入口：同一编排单再次给现有读者发新版时，
+  // 与 seal 走同一条按本次实际新增占用判断的决策链。
+  sealReplacement(id) {
+    return this.seal(id);
+  }
+
+  reseal(id) {
+    return this.seal(id);
+  }
+
+  sealVersion(id) {
+    return this.seal(id);
+  }
+
+  replacePacket(id) {
+    return this.seal(id);
   }
 
   reissueDelivery(id) {

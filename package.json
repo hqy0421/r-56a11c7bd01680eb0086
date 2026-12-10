@@ -9,7 +9,7 @@
   "scripts": {
     "build": "node tooling/build.mjs",
     "start": "node tooling/serve.mjs",
-    "test": "node --test test/baseline.test.mjs",
+    "test": "node --test test/*.test.mjs",
     "test:browser": "node test/browser.mjs"
   }
 }

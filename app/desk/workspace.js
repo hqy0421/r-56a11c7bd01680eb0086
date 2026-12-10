@@ -3,6 +3,7 @@ import { readArticle } from "../help/article.js";
 import { readEdition } from "../help/publication.js";
 import { readPlan } from "../packet/plan.js";
 import { readShipment } from "../packet/delivery.js";
+import { assertReplacementBasis } from "../packet/replacement.js";
 import { readLedger } from "../history/ledger.js";
 import {
   caption, choice, flag, identifier, integer, list, record, uniqueRows, InputError,
@@ -55,6 +56,7 @@ function checkReferences(state) {
         }
       }
     }
+    assertReplacementBasis(shipment.replacement, state.shipments, shipment.plan);
   }
 }
 
